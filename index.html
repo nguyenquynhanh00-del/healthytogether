@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bloom - Couple Ecosystem</title>
+    <style>
+        :root {
+            /* Theme Bé Xinh */
+            --bg-girl: #A62121; /* Nền Đỏ Cherry */
+            --card-girl: #FFE4E1; /* Ô màu Hồng nhạt */
+            --btn-girl: #E91E63;
+            --text-girl: #4A4A4A;
+            
+            /* Theme Anh Yêu */
+            --bg-boy: #D32F2F; /* Nền Đỏ Rực */
+            --card-boy: #FFF9C4; /* Ô màu Vàng */
+            --btn-boy: #F57F17;
+            --text-boy: #212121;
+            
+            --pms-bg: #F3E5F5;
+        }
+
+        body { font-family: 'Playfair Display', Arial, serif; padding: 20px; max-width: 550px; margin: auto; transition: 0.4s ease; min-height: 100vh;}
+        
+        /* Chuyển đổi Theme */
+        body.theme-girl { background: var(--bg-girl); color: var(--text-girl); }
+        body.theme-girl .card { background: var(--card-girl); border: 2px solid #FFCDD2; }
+        body.theme-girl h1, body.theme-girl h2 { color: #C2185B; }
+        
+        body.theme-boy { background: var(--bg-boy); color: var(--text-boy); }
+        body.theme-boy .card { background: var(--card-boy); border: 2px solid #FBC02D; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        body.theme-boy h1, body.theme-boy h2 { color: #E65100; }
+
+        .card { border-radius: 20px; padding: 20px; margin-bottom: 20px; position: relative;}
+        h1, h2 { text-align: center; margin-top: 0; font-weight: bold;}
+
+        /* Header & Bell */
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .account-bar { display: flex; gap: 10px; flex: 1; }
+        .acc-btn { flex: 1; padding: 12px; border-radius: 50px; cursor: pointer; font-weight: bold; text-align: center; transition: 0.3s; background: white; border: 2px solid transparent; }
+        .theme-girl .acc-btn.active { background: var(--btn-girl); color: white; border-color: white; }
+        .theme-boy .acc-btn.active { background: var(--btn-boy); color: white; border-color: white; }
+        
+        .bell-icon { font-size: 1.8rem; cursor: pointer; position: relative; padding: 5px; background: rgba(255,255,255,0.8); border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; margin-left: 10px;}
+        .bell-badge { position: absolute; top: -2px; right: -2px; background: red; color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 0.7rem; display: flex; align-items: center; justify-content: center; font-weight: bold;}
+
+        /* Bảng Xếp Hạng Đôi */
+        .shared-board { background: rgba(255,255,255,0.9); border-radius: 15px; padding: 15px; display: flex; justify-content: space-around; text-align: center; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .board-item { font-size: 0.85rem; font-weight: bold; color: #333;}
+        .board-val { font-size: 1.4rem; color: #E91E63; display: block; margin-top: 5px; }
+        .theme-boy .board-val { color: #E65100; }
+
+        #garden { height: 120px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 2rem; flex-wrap: wrap; overflow-y: auto; padding: 10px; border: 2px dashed rgba(0,0,0,0.2); background: rgba(255,255,255,0.5);}
+        
+        /* NSVs & Exercises */
+        .nsv-grid { display: grid; grid-template-columns: 1fr; gap: 8px; font-size: 0.9rem; }
+        .nsv-item { display: flex; align-items: center; background: rgba(255,255,255,0.6); padding: 10px; border-radius: 10px; cursor: pointer;}
+        input[type="checkbox"] { margin-right: 10px; transform: scale(1.3); cursor: pointer; }
+
+        .ex-list { margin-top: 10px; }
+        .ex-item { background: rgba(255,255,255,0.7); padding: 12px; border-radius: 12px; margin-bottom: 10px; }
+        .ex-inputs { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(0,0,0,0.2); }
+        .input-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.9rem;}
+        input[type="number"], input[type="text"], select { width: 70px; padding: 8px; border-radius: 8px; border: 1px solid #ccc; background: white;}
+        .custom-ex-row { display: flex; gap: 10px; margin-top: 5px;}
+        
+        button.btn-add { background: #4CAF50; color: white; border: none; padding: 8px 15px; border-radius: 10px; cursor: pointer; font-size: 0.85rem; margin-top: 10px; font-weight: bold;}
+        button.btn-main { width: 100%; padding: 18px; border: none; border-radius: 50px; color: white; font-weight: bold; font-size: 1.2rem; cursor: pointer; transition: 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .theme-girl button.btn-main { background: var(--btn-girl); }
+        .theme-boy button.btn-main { background: var(--btn-boy); }
+        
+        /* Popup Notifications */
+        .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.85); color: white; padding: 15px 25px; border-radius: 30px; z-index: 1000; display: none; text-align: center; font-weight: bold; font-size: 0.9rem; width: 80%; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+        
+        /* Task Pop-up Siêu To */
+        #taskModal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; display: none; align-items: center; justify-content: center; flex-direction: column; text-align: center; }
+        .task-content { background: #FF4081; color: white; padding: 40px 20px; border-radius: 20px; width: 85%; border: 5px solid #FFCDD2; font-size: 1.5rem; font-weight: bold; animation: popIn 0.5s ease;}
+        @keyframes popIn { 0% { transform: scale(0.5); opacity: 0;} 100% { transform: scale(1); opacity: 1;} }
+
+        /* Notification Panel */
+        #notiPanel { display: none; position: absolute; top: 60px; right: 20px; width: 280px; background: white; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); z-index: 100; padding: 15px; color: #333; }
+        .noti-item { padding: 10px; border-bottom: 1px solid #eee; font-size: 0.9rem; }
+        .noti-task { background: #FFF0F5; border: 2px dashed #E91E63; padding: 15px; border-radius: 10px; font-weight: bold; color: #E91E63; cursor: pointer; }
+
+        /* Lịch sử */
+        .log-item { border-bottom: 1px dashed rgba(0,0,0,0.2); padding: 15px 0; font-size: 0.85rem; position: relative;}
+        .btn-delete { background: #ffe6e6; color: #d9534f; border: 1px solid #d9534f; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 0.75rem; font-weight: bold; position: absolute; right: 0; top: 15px;}
+        .fun-fact { background: rgba(255,255,255,0.8); color: #E65100; padding: 8px; border-radius: 8px; font-size: 0.8rem; margin-top: 5px; font-weight: bold; border-left: 4px solid #FF9800;}
+        .history-img { max-width: 100%; border-radius: 10px; margin-top: 10px; }
+
+        /* Ảnh upload */
+        .file-upload-wrapper { margin-top: 15px; background: rgba(255,255,255,0.6); padding: 10px; border-radius: 10px; text-align: center;}
+    </style>
+</head>
+<body id="mainBody" class="theme-girl">
+
+    <div id="toastNoti" class="toast"></div>
+
+    <div id="taskModal" onclick="this.style.display='none'">
+        <div class="task-content">
+            🎉 Đã nộp bài cho Vợ Xinh!<br><br>
+            Méo mèo lếu lều meo meo<br>😳 🐱 🫦
+        </div>
+    </div>
+
+    <div class="header-top">
+        <div class="account-bar">
+            <div id="btnBeXinh" class="acc-btn active" onclick="switchAccount('Bé Xinh')">🌸 Bé Xinh</div>
+            <div id="btnAnhYeu" class="acc-btn" onclick="switchAccount('Anh Người Yêu')">😎 Anh Yêu</div>
+        </div>
+        <div class="bell-icon" onclick="toggleNotiPanel()">
+            🔔<div id="bellBadge" class="bell-badge" style="display:none;">1</div>
+        </div>
+    </div>
+
+    <div id="notiPanel">
+        <h3 style="margin-top:0; border-bottom:1px solid #ddd; padding-bottom:5px;">Thông báo chung</h3>
+        <div id="taskContainer" style="display:none; margin-bottom:10px;">
+            <div class="noti-task" onclick="completeTask()">
+                <input type="checkbox" style="pointer-events: none;"> Bạn ơi nhớ nộp bài cho vợ nha!
+            </div>
+        </div>
+        <div id="pingContainer" class="noti-item" style="font-style:italic; color:#888;">Chưa có tin nóng nào!</div>
+    </div>
+
+<div class="shared-board">
+        <div class="board-item">Lửa Bé Xinh <span id="streakGirl" class="board-val">0</span></div>
+        <div class="board-item">Rừng Đôi (XP)
+            <span id="sharedXP" class="board-val" onclick="editSharedXP()" style="cursor: pointer; text-decoration: underline; font-size: 1.2rem;" title="Bấm để sửa">0 ✏️</span>
+        </div>
+        <div class="board-item">Lửa Anh Yêu <span id="streakBoy" class="board-val">0</span></div>
+    </div>
+
+    <div class="card">
+        <h2 id="gardenTitle">Khu vườn của Bé Xinh</h2>
+        <div id="garden">🌻</div>
+    </div>
+
+    <div class="card">
+        <h2>Chỉ số cơ thể (Tùy chọn)</h2>
+        <div style="display: flex; gap: 15px;">
+            <div style="flex: 1;">Chiều cao (cm)<br><input type="number" id="bodyHeight" style="width: 100%;"></div>
+            <div style="flex: 1;">Cân nặng (kg)<br><input type="number" id="bodyWeight" style="width: 100%;"></div>
+        </div>
+    </div>
+
+    <div class="card" id="moodCard">
+        <h2>Check-in Cảm xúc</h2>
+        <select id="mood" style="width: 100%; margin-bottom: 10px; padding: 10px;">
+            <option value="😊 Vui vẻ / Hào hứng">😊 Vui vẻ / Hào hứng</option>
+            <option value="😐 Bình thường">😐 Bình thường</option>
+            <option value="😫 Stress / Mệt mỏi">😫 Stress / Mệt mỏi</option>
+            <option value="🍕 Đói cảm xúc">🍕 Đói cảm xúc (Muốn ăn vô thức)</option>
+        </select>
+    </div>
+
+    <div class="card" id="nsvCard">
+        <h2>Chiến thắng (NSVs)</h2>
+        <div class="nsv-grid" id="nsvContainer">
+            </div>
+    </div>
+
+    <div class="card">
+        <h2>Dinh dưỡng</h2>
+        <div id="nutriUser">
+            <p style="font-size: 0.85rem; text-align:center;">Dùng Bàn Tay đong đếm, không áp lực!</p>
+            <div class="input-row"><span>✋ Protein (phần):</span> <input type="number" id="prot" value="0"></div>
+            <div class="input-row"><span>✊ Carb (phần):</span> <input type="number" id="carb" value="0"></div>
+            <div class="input-row"><span>☝️ Fat (phần):</span> <input type="number" id="fat" value="0"></div>
+        </div>
+        <div id="nutriBoyfriend" style="display: none;">
+            <p style="font-size: 0.85rem; text-align:center;">Hỏi Gemini đồ ăn rồi nhập vào đây nha!</p>
+            <div class="input-row"><span>Tổng Calo Nạp (kcal):</span><input type="number" id="mealCalo" placeholder="VD: 650" style="width: 100px;"></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Hôm nay tập gì?</h2>
+        <select id="workoutType" onchange="renderExercises()" style="width: 100%; padding: 10px; margin-bottom: 10px;">
+            <option value="none">-- Chọn nhóm bài tập --</option>
+            <option value="upper">💪 Thân Trên (Upper Body)</option>
+            <option value="lower">🍑 Thân Dưới (Lower Body)</option>
+            <option value="core">🧘 Bụng & Core</option>
+            <option value="jump">🚀 Jumping Trampoline</option>
+            <option value="walk">🚶 Đi bộ / Cardio</option>
+        </select>
+
+        <div id="exerciseContainer" class="ex-list"></div>
+        
+        <button class="btn-add" onclick="addCustomExercise()">+ Thêm bài tập tự chọn</button>
+        <div id="customExContainer"></div>
+
+        <div style="margin-top: 15px; border-top: 1px dashed rgba(0,0,0,0.2); padding-top: 15px;">
+            Đồng hồ báo tiêu hao (kcal)? <input type="number" id="workoutCalo" placeholder="Tùy chọn" style="width: 100px; float:right;">
+        </div>
+        
+        <div class="file-upload-wrapper">
+            📸 Đính kèm ảnh buổi tập: <br>
+            <input type="file" id="photoInput" accept="image/*" style="margin-top: 5px; font-size: 0.8rem;">
+            <canvas id="canvas" style="display:none;"></canvas>
+        </div>
+    </div>
+
+    <button class="btn-main" id="saveBtn" onclick="saveSession()">LƯU HÀNH TRÌNH CHÁY PHỐ 🔥</button>
+
+<div class="card">
+        <h2>Lịch sử & Phân Tích</h2>
+        <a href="bloom_analytics.html" style="display: block; text-align: center; background: #fff; color: #E91E63; border: 2px solid #FFCDD2; padding: 12px; border-radius: 10px; text-decoration: none; font-weight: bold; margin-bottom: 15px; font-size: 1rem;">📊 Xem Lịch & Phân Tích Chi Tiết</a>
+        <div id="historyLog" style="max-height: 500px; overflow-y: auto;"></div>
+    </div>
+
+    <script>
+        // --- KHO DỮ LIỆU KHEN NGỢI ---
+        const machoCompliments = [
+            "Wow, {muscle} bạn đang ngày càng to ra đó!", "Vai vạm vỡ quá, to bằng cái đầu mình luôn!",
+            "Đẳng cấp! {muscle} đang nét dần lên rồi, bạn gái chắc mê lắm!", "Thật là săn chắc, bự ra rõ rệt!",
+            "Cơ bắp cuồn cuộn! Tập kiểu này {muscle} nứt áo mất!", "Khỏe quá! Nhìn {muscle} kìa, đúng chuẩn phái mạnh!",
+            "Bạn gái bạn chắc chắn sẽ tự hào về {muscle} của bạn!", "Tuyệt vời, cơ thể đang rất biết ơn bạn đó!",
+            "Nhìn {muscle} nét căng kìa, tiếp tục phát huy nhé bro!", "Sức mạnh bùng nổ! {muscle} vạm vỡ quá!"
+        ];
+
+        const nsvCompliments = [
+            "Thật là tuyệt vời, tốt lên mỗi ngày nha!", "Wow bạn kiên trì quá, quá đỉnh!",
+            "Mỗi lúc 1 chút, quan trọng là mình vẫn đi tiếp!", "Thật là bền bỉ! Cơ thể biết ơn bạn lắm!",
+            "Tuyệt vời, tình yêu thăng hoa, năng lượng dồi dào!", "Khỏe thế này ai làm lại bạn!",
+            "Cố lên nha, sự thay đổi nhỏ tạo ra kết quả lớn!", "Quá tự hào về bạn! Tiếp tục cháy nhé!"
+        ];
+
+        const nsvGirl = [
+            "Guilt-free (Ăn đồ yêu thích không tội lỗi)", "Dừng lại đúng lúc khi no", "Đói thật (không phải đói mắt)",
+            "Mặc quần áo thấy thoải mái hơn", "Squat vững chãi, hơi thở đều", "Tỉnh dậy không cần báo thức",
+            "Ngủ ngon hơn - có cảm giác buồn ngủ tự nhiên", "Uống đủ nước trong ngày", "Cảm thấy hạnh phúc"
+        ];
+
+        const nsvBoy = [
+            "Mặc quần áo thật fit và tôn dáng", "Ngồi coach dài thấy khỏe mạnh, năng lượng cao",
+            "Bế vợ squat vững chãi, hơi thở đều", "Bế vợ bằng 1 tay siêu khỏe", "Bế vợ nằm vắt qua vai dễ ợt",
+            "Ụ nhau với vợ xinh thật là hừng hực 🔥", "Lếu lều meo meo thật là hạnh phúc 😻",
+            "Ăn đồ yêu thích không tội lỗi", "Dừng lại khi no", "Uống đủ nước", "Cảm thấy hạnh phúc"
+        ];
+
+        const muscles = ["Ngực", "Vai", "Tay trước", "Tay sau", "Cẳng tay", "Lưng", "Xô", "Bụng", "Đùi trước", "Mông", "Hông", "Đùi sau", "Bắp chân"];
+        
+        let currentAccount = "Bé Xinh";
+
+        window.onload = function() {
+            switchAccount('Bé Xinh');
+            updateBoard();
+            checkPings();
+        };
+
+        // --- HỆ THỐNG ACCOUNT ---
+        function switchAccount(acc) {
+            currentAccount = acc;
+            document.body.className = acc === "Bé Xinh" ? "theme-girl" : "theme-boy";
+            
+            document.getElementById('btnBeXinh').className = acc === "Bé Xinh" ? "acc-btn active" : "acc-btn";
+            document.getElementById('btnAnhYeu').className = acc === "Anh Người Yêu" ? "acc-btn active" : "acc-btn";
+            
+            document.getElementById('gardenTitle').innerText = acc === "Bé Xinh" ? "Khu vườn của Bé Xinh" : "Khu rừng của Anh Yêu";
+            document.getElementById('garden').innerHTML = acc === "Bé Xinh" ? "🌸 🌺 🌷" : "🌲 🌳 🌴";
+            
+            document.getElementById('nutriUser').style.display = acc === "Bé Xinh" ? "block" : "none";
+            document.getElementById('nutriBoyfriend').style.display = acc === "Anh Người Yêu" ? "block" : "none";
+            
+            renderNSVs();
+            checkTasks();
+            updateHistoryUI();
+        }
+
+        function renderNSVs() {
+            let list = currentAccount === "Bé Xinh" ? nsvGirl : nsvBoy;
+            let html = "";
+            list.forEach(item => {
+                html += `<div class="nsv-item" onclick="toggleNSVCheckbox(this)"><input type="checkbox" onchange="showNSVCompliment(event)"> ${item}</div>`;
+            });
+            document.getElementById('nsvContainer').innerHTML = html;
+        }
+
+        function toggleNSVCheckbox(div) {
+            let cb = div.querySelector('input');
+            cb.checked = !cb.checked;
+            if(cb.checked) showNSVCompliment({target: cb});
+        }
+
+        // --- NOTIFICATIONS & COMPLIMENTS ---
+        function showToast(msg) {
+            let toast = document.getElementById('toastNoti');
+            toast.innerText = msg;
+            toast.style.display = 'block';
+            setTimeout(() => toast.style.display = 'none', 3000);
+        }
+
+        function showNSVCompliment(e) {
+            e.stopPropagation(); 
+            if(e.target.checked) {
+                let msg = nsvCompliments[Math.floor(Math.random() * nsvCompliments.length)];
+                showToast(msg);
+            }
+        }
+
+        function showMachoCompliment(muscle) {
+            if(!muscle || muscle === "Khác") muscle = "Cơ bắp";
+            let msg = machoCompliments[Math.floor(Math.random() * machoCompliments.length)].replace(/\{muscle\}/g, muscle.toLowerCase());
+            showToast(msg);
+        }
+
+        function toggleNotiPanel() {
+            let panel = document.getElementById('notiPanel');
+            panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+        }
+
+        // --- LOGIC TASK NỘP BÀI (ĐÃ FIX) ---
+        function checkTasks() {
+            if(currentAccount !== "Anh Người Yêu") {
+                document.getElementById('taskContainer').style.display = 'none';
+                return;
+            }
+            
+            let history = JSON.parse(localStorage.getItem('bloomHistory')) || [];
+            
+            // FIX: Đếm số LƯỢT TẬP (tổng số entry của Anh Yêu) thay vì đếm ngày.
+            let boyEntriesCount = history.filter(h => h.account === "Anh Người Yêu").length;
+            
+            // Lấy thông tin mốc nộp bài cuối cùng anh ấy đã click
+            let lastNopBai = parseInt(localStorage.getItem('lastNopBaiMoc')) || 0;
+            
+            // Cứ tích đủ 2, 4, 6... lượt lưu, và mốc đó CHƯA ĐƯỢC CLICK nộp bài -> Hiện task
+            if (boyEntriesCount > 0 && boyEntriesCount % 2 === 0 && lastNopBai < boyEntriesCount) {
+                document.getElementById('taskContainer').style.display = 'block';
+                document.getElementById('bellBadge').style.display = 'flex';
+                document.getElementById('pingContainer').style.display = 'none'; // Ẩn chữ "chưa có tin" cho gọn
+            } else {
+                document.getElementById('taskContainer').style.display = 'none';
+            }
+        }
+
+        function completeTask() {
+            let history = JSON.parse(localStorage.getItem('bloomHistory')) || [];
+            let boyEntriesCount = history.filter(h => h.account === "Anh Người Yêu").length;
+            
+            // Đánh dấu là đã nộp bài tại mốc hiện tại
+            localStorage.setItem('lastNopBaiMoc', boyEntriesCount);
+            
+            document.getElementById('taskContainer').style.display = 'none';
+            document.getElementById('bellBadge').style.display = 'none';
+            document.getElementById('notiPanel').style.display = 'none';
+            document.getElementById('taskModal').style.display = 'flex'; // Hiện Pop-up siêu to
+        }
+
+        function checkPings() {
+            let history = JSON.parse(localStorage.getItem('bloomHistory')) || [];
+            if(history.length > 0) {
+                let latest = history[0]; 
+                if (latest.volume > 3000 || latest.steps >= 21000) {
+                    document.getElementById('pingContainer').innerHTML = `<strong>🔥 Tin nóng:</strong> ${latest.account} vừa đạt kỷ lục khủng! Hai bạn thật tuyệt!`;
+                    document.getElementById('pingContainer').style.display = 'block';
+                    document.getElementById('bellBadge').style.display = 'flex';
+                }
+            }
+        }
+
+        function updateBoard() {
+            let history = JSON.parse(localStorage.getItem('bloomHistory')) || [];
+            let girlDays = [...new Set(history.filter(h => h.account === "Bé Xinh" || !h.account).map(h => h.rawDate))];
+            let boyDays = [...new Set(history.filter(h => h.account === "Anh Người Yêu").map(h => h.rawDate))];
+            
+            document.getElementById('streakGirl').innerText = girlDays.length;
+            document.getElementById('streakBoy').innerText = boyDays.length;
+            document.getElementById('sharedXP').innerText = localStorage.getItem('bloomSharedXP') || 0;
+        }
+	
+	function editSharedXP() {
+            let currentXP = parseInt(localStorage.getItem('bloomSharedXP')) || 0;
+            let newXP = prompt("Nhập số điểm XP Khu Rừng Đôi mà bạn muốn:", currentXP);
+            
+            // Kiểm tra nếu bạn nhập số hợp lệ
+            if (newXP !== null && newXP.trim() !== "" && !isNaN(newXP)) {
+                localStorage.setItem('bloomSharedXP', parseInt(newXP));
+                document.getElementById('sharedXP').innerText = newXP;
+                alert("Đã cập nhật Khu Rừng Đôi thành " + newXP + " XP!");
+            }
+        }
+        // --- BÀI TẬP ĐỘNG ---
+        function renderExercises() {
+            const type = document.getElementById('workoutType').value;
+            const container = document.getElementById('exerciseContainer');
+            container.innerHTML = "";
+            if (type === "none") return;
+
+            let defaults = [];
+            if(type === "upper") defaults = ["Đẩy ngực (Chest Press)", "Kéo xô (Lat Pulldown)", "Nâng vai (Lateral Raise)"];
+            if(type === "lower") defaults = ["Squat (Nhịp chậm)", "Leg Press", "Hip Thrust"];
+            if(type === "core") defaults = ["Plank", "Gập bụng"];
+            if(type === "jump") defaults = ["Nhảy Trampoline", "Bật cao gối"];
+            if(type === "walk") defaults = ["Đi bộ ngoài trời", "Chạy máy"];
+
+            defaults.forEach(ex => {
+                let inputHTML = getInputsForType(type);
+                container.innerHTML += `
+                    <div class="ex-item" data-type="${type}" data-muscle="${type==='upper'?'Ngực/Vai':'Đùi/Mông'}">
+                        <label><input type="checkbox" onchange="handleExTick(this)"> <strong>${ex}</strong></label>
+                        <div class="ex-inputs">${inputHTML}</div>
+                    </div>`;
+            });
+        }
+
+        function handleExTick(cb) {
+            cb.parentElement.nextElementSibling.style.display = cb.checked ? "block" : "none";
+            if(cb.checked && currentAccount === "Anh Người Yêu") {
+                let muscle = cb.closest('.ex-item').getAttribute('data-muscle');
+                showMachoCompliment(muscle);
+            }
+        }
+
+        function getInputsForType(type) {
+            if(type === "walk" || type === "jump") return `<div class="input-row">Phút <input type="number" class="ex-min"> Bước <input type="number" class="ex-steps"></div>`;
+            return `<div class="input-row">Tạ (kg) <input type="number" class="ex-w"> Hiệp <input type="number" class="ex-s"> Lần <input type="number" class="ex-r"></div>`;
+        }
+
+        function addCustomExercise() {
+            let muscleOptions = muscles.map(m => `<option value="${m}">${m}</option>`).join("");
+            let html = `
+                <div class="ex-item custom-item" data-type="custom">
+                    <div class="custom-ex-row">
+                        <input type="checkbox" onchange="handleExTick(this)">
+                        <input type="text" class="custom-name" placeholder="Tên bài tập..." style="flex:1;">
+                        <select class="custom-muscle" onchange="this.closest('.ex-item').setAttribute('data-muscle', this.value)">
+                            <option value="">--Nhóm cơ--</option>${muscleOptions}
+                        </select>
+                    </div>
+                    <div class="ex-inputs">
+                        <div class="input-row">Tạ (kg) <input type="number" class="ex-w"> Hiệp <input type="number" class="ex-s"> Lần <input type="number" class="ex-r"></div>
+                    </div>
+                </div>`;
+            document.getElementById('customExContainer').insertAdjacentHTML('beforeend', html);
+        }
+
+        // --- NÉN ẢNH (CANVAS) ---
+        function compressImage(file, callback) {
+            if(!file) return callback(null);
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = event => {
+                const img = new Image();
+                img.src = event.target.result;
+                img.onload = () => {
+                    const canvas = document.getElementById('canvas');
+                    const ctx = canvas.getContext('2d');
+                    const MAX_WIDTH = 500;
+                    const scaleSize = MAX_WIDTH / img.width;
+                    canvas.width = MAX_WIDTH;
+                    canvas.height = img.height * scaleSize;
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    callback(canvas.toDataURL('image/jpeg', 0.6)); 
+                }
+            };
+        }
+
+        // --- GAMIFICATION LƯU TRỮ ---
+        function getWeightItem(kg) {
+            if(kg >= 10000) return "🪖 1 chiếc XE TĂNG chiến đấu (Sức mạnh hủy diệt!)";
+            if(kg >= 7000) return "🚌 1 chiếc XE BUÝT 2 tầng siêu to";
+            if(kg >= 5000) return "🚒 1 chiếc XE TẢI cứu hộ (Đã cứu 10 người!)";
+            if(kg >= 4000) return "🛻 1 chiếc XE BÁN TẢI địa hình hầm hố";
+            if(kg >= 3000) return "🏎️ 1 chiếc SIÊU XE thể thao gầm rú";
+            if(kg >= 2000) return "Trọng lượng của khoảng 30 người trưởng thành.";
+            if(kg >= 1800) return "1 xe điện Tesla Model 3.";
+            if(kg >= 1600) return "1 con hà mã cái trưởng thành.";
+            if(kg >= 1400) return "1 chú voi châu Phi 3 tuổi.";
+            if(kg >= 1200) return "1 con tê giác trắng.";
+            if(kg >= 1000) return "🚗 1 chiếc ô tô con";
+            if(kg >= 500) return "🎹 1 cây đàn Grand Piano";
+            if(kg >= 300) return "🐻 1 con gấu đen";
+            if(kg >= 100) return "🛵 1 chiếc xe máy tay ga";
+            return "";
+        }
+
+        function getWalkingMilestone(steps) {
+            if (steps >= 10000000) return "👑 Đi từ Việt Nam sang tận LONDON (Anh Quốc)!";
+            if (steps >= 5000000) return "🇰🇷 Đã đi bộ sang tận SEOUL (Hàn Quốc)!";
+            if (steps >= 1000000) return "🚆 Đi bộ XUYÊN VIỆT (Hà Nội - Đà Nẵng)!";
+            if (steps >= 100000) return "🥖 Đi từ Hà Nội tới Hải Phòng ăn Foodtour!";
+            if (steps >= 40000) return "⛰️ Đã leo lên tận đỉnh Fansipan!";
+            if (steps >= 21000) return "🌊 Đã đi 1 vòng quanh Hồ Tây lộng gió!";
+            if (steps >= 10000) return "🏮 Đã dạo hết 36 phố phường Hà Nội!";
+            if (steps >= 2000) return "🐢 Đã đi 1 vòng quanh Hồ Gươm!";
+            return "";
+        }
+
+        function saveSession() {
+            let photoFile = document.getElementById('photoInput').files[0];
+            compressImage(photoFile, (photoData) => {
+                processSaving(photoData);
+            });
+        }
+
+        function processSaving(photoData) {
+            let mood = document.getElementById('mood').value;
+            let mealCalo = document.getElementById('mealCalo') ? document.getElementById('mealCalo').value : 0;
+            let workCalo = document.getElementById('workoutCalo').value || 0;
+
+            let totalVolume = 0; let totalSteps = 0; let exDetails = [];
+            
+            document.querySelectorAll('.ex-item input[type="checkbox"]:checked').forEach(cb => {
+                let exItem = cb.closest('.ex-item');
+                let name = exItem.querySelector('strong') ? exItem.querySelector('strong').innerText : exItem.querySelector('.custom-name').value;
+                if(!name) name = "Bài tập tự chọn";
+                
+                let container = exItem.querySelector('.ex-inputs');
+                let mins = parseInt(container.querySelector('.ex-min')?.value) || 0;
+                let steps = parseInt(container.querySelector('.ex-steps')?.value) || 0;
+                let w = parseFloat(container.querySelector('.ex-w')?.value) || 0;
+                let s = parseInt(container.querySelector('.ex-s')?.value) || 0;
+                let r = parseInt(container.querySelector('.ex-r')?.value) || 0;
+
+                if(steps > 0 || mins > 0) {
+                    totalSteps += steps;
+                    exDetails.push(`🏃 ${name}: ${steps} bước (${mins}p)`);
+                } else if(w > 0 || s > 0 || r > 0) {
+                    let vol = (w*2) * s * r;
+                    totalVolume += vol;
+                    exDetails.push(`🏋️ ${name}: ${w*2}kg x ${s}x${r}`);
+                } else {
+                    exDetails.push(`✅ ${name} (Hoàn thành)`);
+                }
+            });
+
+            let nsvList = [];
+            document.querySelectorAll('#nsvContainer input[type="checkbox"]:checked').forEach(cb => {
+                nsvList.push(cb.parentElement.innerText.trim());
+                cb.checked = false;
+            });
+
+            let entry = {
+                id: Date.now(), account: currentAccount,
+                date: new Date().toLocaleString('vi-VN'), rawDate: new Date().toLocaleDateString('vi-VN'),
+                mood: mood, mealCalo: mealCalo, workCalo: workCalo,
+                volume: totalVolume, steps: totalSteps, exDetails: exDetails, nsvs: nsvList,
+                photo: photoData // Lưu ảnh nén
+            };
+
+            let history = JSON.parse(localStorage.getItem('bloomHistory')) || [];
+            history.unshift(entry);
+            localStorage.setItem('bloomHistory', JSON.stringify(history));
+
+            let sharedXP = parseInt(localStorage.getItem('bloomSharedXP')) || 0;
+            localStorage.setItem('bloomSharedXP', sharedXP + 100);
+
+            // Xóa rỗng form
+            document.getElementById('customExContainer').innerHTML = "";
+            document.querySelectorAll('input[type="number"], input[type="text"]').forEach(i => i.value="");
+            document.getElementById('photoInput').value = "";
+            document.querySelectorAll('.ex-item input[type="checkbox"]').forEach(cb => { cb.checked = false; cb.parentElement.nextElementSibling.style.display = 'none'; });
+
+            updateBoard();
+            updateHistoryUI();
+            checkTasks(); // KÍCH HOẠT KIỂM TRA TASK TẠI ĐÂY
+
+            // POPUP Thông báo
+            let msg = `Đã lưu cho ${currentAccount}! Khu rừng đôi +100XP!\n`;
+            if(totalVolume > 0) msg += `💪 Gánh tổng cộng ${totalVolume}kg! ${getWeightItem(totalVolume)}\n`;
+            if(totalSteps > 0) msg += `📍 ${getWalkingMilestone(totalSteps)}\n`;
+            alert(msg);
+        }
+
+        function deleteEntry(id) {
+            if(confirm("Bạn có chắc chắn muốn xóa lịch sử này không? Điểm Khu Rừng Đôi cũng sẽ bị trừ đó nha!")) {
+                let history = JSON.parse(localStorage.getItem('bloomHistory')) || [];
+                
+                // Tìm bài viết chuẩn bị xóa để trừ điểm XP
+                let entryToDelete = history.find(h => h.id == id);
+                if (entryToDelete) {
+                    let sharedXP = parseInt(localStorage.getItem('bloomSharedXP')) || 0;
+                    sharedXP = Math.max(0, sharedXP - 100); // Trừ 100 XP và không cho rớt xuống âm
+                    localStorage.setItem('bloomSharedXP', sharedXP);
+                }
+
+                // Tiến hành xóa khỏi lịch sử
+                history = history.filter(h => h.id != id); 
+                localStorage.setItem('bloomHistory', JSON.stringify(history));
+                
+                // Cập nhật lại giao diện
+                updateBoard(); 
+                updateHistoryUI();
+            }
+        }
+
+        function updateHistoryUI() {
+            let history = JSON.parse(localStorage.getItem('bloomHistory')) || [];
+            let myHistory = history.filter(h => h.account === currentAccount);
+            let logContainer = document.getElementById('historyLog');
+            logContainer.innerHTML = "";
+
+            if(myHistory.length === 0) {
+                logContainer.innerHTML = "<p style='color:#888; text-align:center;'>Chưa có ghi chép nào!</p>"; return;
+            }
+
+            myHistory.forEach(h => {
+                let exStr = h.exDetails.join('<br>');
+                let nsvStr = h.nsvs.join('<br>✨ ');
+                if(nsvStr) nsvStr = "✨ " + nsvStr;
+
+                let gamification = "";
+                if(h.volume > 0) gamification += `<div class="fun-fact">${getWeightItem(h.volume) || `Đẩy tổng ${h.volume}kg!`}</div>`;
+                if(h.steps > 0) gamification += `<div class="fun-fact" style="color:green; border-color:green;">${getWalkingMilestone(h.steps) || `${h.steps} bước chân!`}</div>`;
+
+                let photoHTML = h.photo ? `<img src="${h.photo}" class="history-img">` : '';
+
+                logContainer.innerHTML += `
+                    <div class="log-item">
+                        <button class="btn-delete" onclick="deleteEntry(${h.id})">❌</button>
+                        <strong>📅 ${h.date}</strong><br>
+                        🧠 Tâm trạng: ${h.mood}<br>
+                        ${h.mealCalo > 0 || h.workCalo > 0 ? `<b style="color:#d9534f">Nạp: ${h.mealCalo} | Đốt: ${h.workCalo}</b><br>` : ''}
+                        <div style="background: rgba(255,255,255,0.5); padding:5px; border-radius:5px; margin-top:5px;">
+                            ${exStr ? `<strong>Tập luyện:</strong><br>${exStr}<br>` : ''}
+                            ${nsvStr ? `<strong>Chiến thắng:</strong><br>${nsvStr}` : ''}
+                        </div>
+                        ${gamification}
+                        ${photoHTML}
+                    </div>`;
+            });
+        }
+    </script>
+</body>
+</html>

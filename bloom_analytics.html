@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bloom - Phân Tích Khu Rừng Đôi</title>
+    <style>
+        :root {
+            --primary: #FFB7B2; --secondary: #B2E2F2; --pms-bg: #F3E5F5;
+            --bg: #FFF9F9; --text: #4A4A4A; 
+        }
+        body { font-family: 'Playfair Display', Arial, serif; background: var(--bg); color: var(--text); padding: 20px; max-width: 600px; margin: auto; }
+        .card { background: white; border-radius: 15px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        h1, h2, h3 { color: #D4A5A5; text-align: center; margin-top: 0; font-weight: bold;}
+        
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .stat-box { background: #FDF2F2; padding: 15px; border-radius: 12px; text-align: center; border: 1px solid #ffe4e1;}
+        .stat-box.blue { background: #F0F8FF; border-color: #cce5ff;}
+        .stat-box.purple { background: #F3E5F5; border-color: #e1bee7;}
+        .stat-box.green { background: #E8F5E9; border-color: #c8e6c9;}
+        .stat-box.orange { background: #FFF3E0; border-color: #ffe0b2;}
+        
+        .stat-value { font-size: 1.8rem; font-weight: bold; color: var(--text); margin: 5px 0; }
+        .stat-label { font-size: 0.8rem; color: #777; font-weight: bold;}
+
+        .filter-group { margin-bottom: 12px; display: flex; flex-direction: column; }
+        .filter-group label { font-size: 0.85rem; font-weight: bold; margin-bottom: 5px; color: #555; }
+        select, input[type="date"] { padding: 10px; border-radius: 8px; border: 1px solid #ddd; font-family: inherit; background: #fff;}
+        button.btn-filter { background: var(--primary); color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 10px; font-size: 1.1rem; transition: 0.3s;}
+        button.btn-filter:hover { background: #E91E63; }
+
+        .timeline-item { border-left: 3px solid #ccc; padding-left: 15px; margin-bottom: 20px; position: relative; }
+        .timeline-item.item-girl { border-left-color: #E91E63; }
+        .timeline-item.item-boy { border-left-color: #F57F17; }
+        
+        .timeline-item::before { content: "●"; position: absolute; left: -8px; top: 0; font-size: 1.2rem; color: #ccc; background: white; line-height: 1;}
+        .timeline-item.item-girl::before { color: #E91E63; content: "🌸"; left: -12px;}
+        .timeline-item.item-boy::before { color: #F57F17; content: "🔥"; left: -12px;}
+
+        .date-badge { font-weight: bold; font-size: 0.9rem; margin-bottom: 5px;}
+        .item-girl .date-badge { color: #E91E63; }
+        .item-boy .date-badge { color: #D32F2F; }
+
+        .entry-details { background: #fafafa; padding: 15px; border-radius: 12px; font-size: 0.9rem; line-height: 1.6; position: relative; border: 1px solid #eee;}
+        .item-boy .entry-details { background: #FFFDE7; border-color: #FFF59D;}
+        
+        .nsv-tag { display: inline-block; background: #E8F5E9; color: #2E7D32; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; margin: 4px 4px 0 0; font-weight: bold;}
+
+        .btn-back { display: block; background: #FFF; border: 2px solid #D4A5A5; color: #D4A5A5; padding: 12px 20px; border-radius: 50px; text-decoration: none; font-weight: bold; text-align: center; margin-bottom: 20px; transition: 0.3s; font-size: 1rem;}
+        .btn-back:hover { background: #D4A5A5; color: white; }
+
+        .btn-delete { background: #ffe6e6; color: #d9534f; border: 1px solid #d9534f; padding: 4px 10px; border-radius: 5px; cursor: pointer; font-size: 0.75rem; font-weight: bold; position: absolute; right: 10px; top: 10px;}
+        .btn-delete:hover { background: #d9534f; color: white; }
+        
+        .timeline-img { max-width: 100%; border-radius: 10px; margin-top: 10px; border: 2px solid #ddd;}
+    </style>
+</head>
+<body>
+
+    <a href="holisticwellness.html" class="btn-back">⬅ Trở Về Khu Vườn Nhập Liệu</a>
+    
+    <h1>📊 Phân Tích Khu Rừng Đôi</h1>
+
+    <div class="card">
+        <h2>Bộ Lọc Tìm Kiếm</h2>
+        
+        <div class="filter-group">
+            <label>👤 Chọn người xem</label>
+            <select id="filterAccount">
+                <option value="all">Tất cả (Khu Rừng Đôi)</option>
+                <option value="Bé Xinh">🌸 Chỉ xem Bé Xinh</option>
+                <option value="Anh Người Yêu">😎 Chỉ xem Anh Yêu</option>
+            </select>
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+            <div class="filter-group" style="flex: 1;">
+                <label>📅 Từ ngày</label>
+                <input type="date" id="startDate">
+            </div>
+            <div class="filter-group" style="flex: 1;">
+                <label>📅 Đến ngày</label>
+                <input type="date" id="endDate">
+            </div>
+        </div>
+
+        <div class="filter-group">
+            <label>🎯 Loại hoạt động</label>
+            <select id="filterActivity">
+                <option value="all">Tất cả ghi chép</option>
+                <option value="weight">🏋️ Có đẩy tạ</option>
+                <option value="steps">🏃 Có đi bộ / Chạy</option>
+                <option value="nsv">✨ Có Chiến thắng (NSV)</option>
+                <option value="photo">📸 Có chụp ảnh sống ảo</option>
+            </select>
+        </div>
+
+        <button class="btn-filter" onclick="applyFilters()">🔍 PHÂN TÍCH DỮ LIỆU</button>
+    </div>
+
+    <div class="card">
+        <h2>Tổng Quan Thành Tích</h2>
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-value" id="statDays" style="color: #E91E63;">0</div>
+                <div class="stat-label">Tổng Số Lượt Tập</div>
+            </div>
+            <div class="stat-box green">
+                <div class="stat-value" id="statNSV" style="color: #2E7D32;">0</div>
+                <div class="stat-label">Chiến Thắng (NSVs)</div>
+            </div>
+            <div class="stat-box blue">
+                <div class="stat-value" id="statVolume" style="color: #1565C0;">0</div>
+                <div class="stat-label">Tổng Tạ (kg)</div>
+            </div>
+            <div class="stat-box orange">
+                <div class="stat-value" id="statSteps" style="color: #E65100;">0</div>
+                <div class="stat-label">Tổng Bước Chân</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="background: transparent; box-shadow: none; padding: 0;">
+        <h2>Nhật Ký Chi Tiết</h2>
+        <div id="timelineContainer"></div>
+    </div>
+
+    <script>
+        function parseViDate(dateStr) {
+            let parts = dateStr.split('/');
+            if(parts.length !== 3) return new Date();
+            return new Date(parts[2], parts[1] - 1, parts[0]);
+        }
+
+        function applyFilters() {
+            let history = JSON.parse(localStorage.getItem('bloomHistory')) || [];
+            
+            let account = document.getElementById('filterAccount').value;
+            let startDate = document.getElementById('startDate').value;
+            let endDate = document.getElementById('endDate').value;
+            let act = document.getElementById('filterActivity').value;
+
+            let start = startDate ? new Date(startDate) : null;
+            let end = endDate ? new Date(endDate) : null;
+            if(start) start.setHours(0,0,0,0);
+            if(end) end.setHours(23,59,59,999);
+
+            let filtered = history.filter(h => {
+                let hDate = parseViDate(h.rawDate);
+                
+                // Trùng khớp Account (Bản cũ ko có account thì mặc định là Bé Xinh)
+                let hAcc = h.account || "Bé Xinh"; 
+                if (account !== 'all' && hAcc !== account) return false;
+
+                // Lọc theo ngày
+                if (start && hDate < start) return false;
+                if (end && hDate > end) return false;
+
+                // Lọc theo hoạt động
+                if (act === 'weight' && (!h.volume || h.volume <= 0)) return false;
+                if (act === 'steps' && (!h.steps || h.steps <= 0)) return false;
+                if (act === 'nsv' && (!h.nsvs || h.nsvs.length === 0)) return false;
+                if (act === 'photo' && !h.photo) return false;
+
+                return true;
+            });
+
+            renderDashboard(filtered);
+            renderTimeline(filtered);
+        }
+
+        function renderDashboard(data) {
+            let totalEntries = data.length;
+            let totalVol = data.reduce((sum, item) => sum + (item.volume || 0), 0);
+            let totalSteps = data.reduce((sum, item) => sum + (item.steps || 0), 0);
+            let totalNSV = data.reduce((sum, item) => sum + (item.nsvs ? item.nsvs.length : 0), 0);
+
+            document.getElementById('statDays').innerText = totalEntries;
+            document.getElementById('statVolume').innerText = totalVol.toLocaleString('vi-VN');
+            document.getElementById('statSteps').innerText = totalSteps.toLocaleString('vi-VN');
+            document.getElementById('statNSV').innerText = totalNSV;
+        }
+
+        function deleteEntry(id) {
+            if(confirm("Bạn có chắc chắn muốn xóa? Điểm Rừng Đôi cũng sẽ bị trừ 100 XP đó nha!")) {
+                let history = JSON.parse(localStorage.getItem('bloomHistory')) || [];
+                
+                // Trừ XP
+                let entryToDelete = history.find(h => h.id == id);
+                if (entryToDelete) {
+                    let sharedXP = parseInt(localStorage.getItem('bloomSharedXP')) || 0;
+                    sharedXP = Math.max(0, sharedXP - 100);
+                    localStorage.setItem('bloomSharedXP', sharedXP);
+                }
+
+                history = history.filter(h => h.id != id);
+                localStorage.setItem('bloomHistory', JSON.stringify(history));
+                applyFilters(); 
+            }
+        }
+
+        function renderTimeline(data) {
+            let container = document.getElementById('timelineContainer');
+            container.innerHTML = "";
+
+            if (data.length === 0) {
+                container.innerHTML = "<p style='text-align:center; color:#888; font-style:italic;'>Không có dữ liệu nào phù hợp với bộ lọc.</p>";
+                return;
+            }
+
+            data.forEach(h => {
+                let hAcc = h.account || "Bé Xinh";
+                let isBoy = hAcc === "Anh Người Yêu";
+                let themeClass = isBoy ? "item-boy" : "item-girl";
+                
+                let nsvHTML = "";
+                if (h.nsvs && h.nsvs.length > 0) {
+                    nsvHTML = "<div style='margin-top:8px;'>";
+                    h.nsvs.forEach(nsv => { nsvHTML += `<span class="nsv-tag">✨ ${nsv}</span>`; });
+                    nsvHTML += "</div>";
+                }
+
+                let exHTML = "";
+                if (h.exDetails && h.exDetails.length > 0) {
+                    exHTML = `<div style="background: rgba(0,0,0,0.03); padding: 8px; border-radius: 8px; margin-top: 8px;">
+                                <strong>💪 Bài tập:</strong><br>${h.exDetails.join('<br>')}
+                              </div>`;
+                }
+
+                let caloHTML = "";
+                if (h.mealCalo > 0 || h.workCalo > 0) {
+                    caloHTML = `<div style="color:#d9534f; font-weight:bold; font-size: 0.85rem; margin-top:5px;">
+                                    ${h.mealCalo > 0 ? `🍔 Nạp: ${h.mealCalo} kcal ` : ''} 
+                                    ${(h.mealCalo > 0 && h.workCalo > 0) ? '|' : ''} 
+                                    ${h.workCalo > 0 ? ` 🔥 Đốt: ${h.workCalo} kcal` : ''}
+                                </div>`;
+                }
+
+                let photoHTML = h.photo ? `<img src="${h.photo}" class="timeline-img">` : "";
+
+                container.innerHTML += `
+                    <div class="timeline-item ${themeClass}">
+                        <div class="date-badge">${isBoy ? '😎' : '🌸'} ${hAcc} - ${h.date}</div>
+                        <div class="entry-details">
+                            <button class="btn-delete" onclick="deleteEntry(${h.id})">❌ Xóa</button>
+                            🧠 <strong>Cảm xúc:</strong> ${h.mood}
+                            ${caloHTML}
+                            ${exHTML}
+                            ${nsvHTML}
+                            ${photoHTML}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        window.onload = function() {
+            applyFilters();
+        };
+    </script>
+</body>
+</html>
